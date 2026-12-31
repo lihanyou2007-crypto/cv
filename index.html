@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>尤苙涵｜個人履歷表</title>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 設定自訂配色與字體 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: '#FAF8F5',      // 溫潤米白底色
+                        surface: '#FFFFFF',     // 純白卡片底色
+                        ink: '#2C2E33',         // 深灰主文字
+                        muted: '#6B7078',       // 柔和次要文字
+                        accent: '#5B7482',      // 莫蘭迪灰藍 (主點綴色)
+                        'accent-dark': '#465B67',
+                        oat: '#D8CFC4',         // 燕麥棕 (次點綴/邊框)
+                        'oat-light': '#EFEBE6', // 淺燕麥底色
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 捲動淡入動畫樣式 */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+            will-change: opacity, transform;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 列印 / 另存 PDF 專屬樣式優化 */
+        @media print {
+            body {
+                background-color: #FFFFFF !important;
+                color: #1F2937 !important;
+            }
+            header, .no-print, #toast-message {
+                display: none !important;
+            }
+            .fade-in-section {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            main {
+                padding-top: 0 !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+                border: 1px solid #E5E7EB !important;
+            }
+            a {
+                text-decoration: none !important;
+                color: inherit !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-canvas text-ink font-sans antialiased selection:bg-accent/20 selection:text-ink">
+
+    <!-- 頂部固定導覽列 -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-canvas/90 backdrop-blur-md border-b border-oat/60 transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <!-- 個人名稱 Logo -->
+            <a href="#hero" class="text-lg font-bold tracking-wider text-ink hover:text-accent transition-colors">
+                尤苙涵<span class="text-accent font-normal text-sm ml-2 hidden sm:inline">YU, LI-HAN</span>
+            </a>
+
+            <!-- 桌面版導覽連結 -->
+            <nav class="hidden md:flex items-center space-x-7 text-sm font-medium text-muted">
+                <a href="#about" class="hover:text-accent transition-colors">關於我</a>
+                <a href="#education-skills" class="hover:text-accent transition-colors">學歷與專長</a>
+                <a href="#projects" class="hover:text-accent transition-colors">專案經歷</a>
+                <a href="#contact" class="hover:text-accent transition-colors">聯絡方式</a>
+            </nav>
+
+            <!-- 右側操作按鈕：列印 PDF 與手機選單 -->
+            <div class="flex items-center space-x-3">
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-accent text-white hover:bg-accent-dark transition-colors shadow-sm" title="列印或另存為 PDF">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span>列印 / PDF</span>
+                </button>
+
+                <!-- 手機版漢堡選單按鈕 -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-ink hover:bg-oat-light transition-colors" aria-label="開啟選單">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版展開選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-surface border-b border-oat/60 px-5 py-4 space-y-3 shadow-sm">
+            <a href="#about" class="block text-sm font-medium text-ink hover:text-accent py-1 mobile-link">關於我</a>
+            <a href="#education-skills" class="block text-sm font-medium text-ink hover:text-accent py-1 mobile-link">學歷與專長</a>
+            <a href="#projects" class="block text-sm font-medium text-ink hover:text-accent py-1 mobile-link">專案經歷</a>
+            <a href="#contact" class="block text-sm font-medium text-ink hover:text-accent py-1 mobile-link">聯絡方式</a>
+        </div>
+    </header>
+
+    <!-- 主要內容區域 -->
+    <main class="pt-20">
+
+        <!-- 1. Hero 首頁區塊 -->
+        <section id="hero" class="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-24 md:py-28">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-oat-light text-accent text-xs font-medium mb-6 tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-accent"></span>
+                    <span>個人履歷與學習歷程檔案</span>
+                </div>
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-ink mb-4">
+                    尤苙涵
+                </h1>
+                <p class="text-lg sm:text-xl font-medium text-accent mb-6 leading-relaxed">
+                    亞洲大學 經營管理學系學生｜數位行銷・資料分析・網頁基礎
+                </p>
+                <p class="text-base sm:text-lg text-muted leading-relaxed mb-9 max-w-2xl">
+                    來自彰化，性格細心踏實、善於團隊提前溝通協調，對視覺排版美感、數位工具與數據分析具備高度熱忱。
+                </p>
+                <div class="flex flex-wrap gap-3.5 no-print">
+                    <a href="#projects" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-accent text-white font-medium text-sm hover:bg-accent-dark transition-all shadow-sm hover:shadow">
+                        瀏覽專案經歷
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </a>
+                    <a href="#contact" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-surface text-ink border border-oat font-medium text-sm hover:border-accent hover:text-accent transition-all">
+                        聯絡我
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分隔線 -->
+        <div class="max-w-5xl mx-auto px-5 sm:px-8"><hr class="border-oat/60"></div>
+
+        <!-- 2. 關於我 (About) -->
+        <section id="about" class="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-20 fade-in-section">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                <div class="md:col-span-4">
+                    <h2 class="text-2xl font-bold text-ink tracking-wide mb-2">關於我</h2>
+                    <p class="text-xs uppercase tracking-widest text-muted font-medium">About Me</p>
+                    <div class="w-10 h-1 bg-accent rounded-full mt-4"></div>
+                </div>
+                <div class="md:col-span-8 space-y-6">
+                    <p class="text-base text-ink/90 leading-relaxed">
+                        就讀於亞洲大學經營管理學系（經管 2A），在大學期間積極培養「商管核心 × 永續發展 × AI 數位應用」的跨領域實力。除了紮實學習財務會計、總體經濟與組織管理外，我也已取得<strong class="font-semibold text-accent">永續發展基礎能力測驗</strong>、<strong class="font-semibold text-accent">iPAS AI 應用規劃師</strong>與 <strong class="font-semibold text-accent">Google Ads 多媒體廣告認證</strong>三張專業證照。從視覺海報與商業簡報製作，到網頁開發基礎與本地端資料庫建置，逐步累積將商業想法與數位工具轉化為具體成果的能力。
+                    </p>
+
+                    <!-- 個人特質標籤 -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-muted mb-3">個人特質</h3>
+                        <div class="flex flex-wrap gap-2.5">
+                            <span class="px-3.5 py-1.5 rounded-full bg-surface border border-oat text-sm text-ink shadow-xs">細心踏實</span>
+                            <span class="px-3.5 py-1.5 rounded-full bg-surface border border-oat text-sm text-ink shadow-xs">重視團隊溝通</span>
+                            <span class="px-3.5 py-1.5 rounded-full bg-surface border border-oat text-sm text-ink shadow-xs">視覺排版敏銳</span>
+                            <span class="px-3.5 py-1.5 rounded-full bg-surface border border-oat text-sm text-ink shadow-xs">主動學習</span>
+                        </div>
+                    </div>
+
+                    <!-- 興趣與生活 -->
+                    <div class="pt-2">
+                        <h3 class="text-sm font-semibold text-muted mb-2">日常興趣</h3>
+                        <p class="text-sm text-ink/85 flex items-center gap-4">
+                            <span class="inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                                </svg>
+                                聽音樂
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                </svg>
+                                看電視劇
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分隔線 -->
+        <div class="max-w-5xl mx-auto px-5 sm:px-8"><hr class="border-oat/60"></div>
+
+        <!-- 3. 學歷與專業能力 (Education & Skills) -->
+        <section id="education-skills" class="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-20 fade-in-section">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                <div class="md:col-span-4">
+                    <h2 class="text-2xl font-bold text-ink tracking-wide mb-2">學歷與專長</h2>
+                    <p class="text-xs uppercase tracking-widest text-muted font-medium">Education & Skills</p>
+                    <div class="w-10 h-1 bg-accent rounded-full mt-4"></div>
+                </div>
+                <div class="md:col-span-8 space-y-6">
+                    <!-- 學歷卡片 -->
+                    <div class="bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm print-break-inside-avoid">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                            <h3 class="text-lg font-bold text-ink">亞洲大學</h3>
+                            <span class="inline-block px-3 py-1 rounded-full bg-oat-light text-accent text-xs font-medium w-fit">在學中</span>
+                        </div>
+                        <p class="text-sm font-medium text-accent mb-4">經營管理學系（經管 2A）</p>
+                        <div class="border-t border-oat/50 pt-4">
+                            <p class="text-xs font-semibold text-muted mb-2 uppercase tracking-wider">核心修習課程</p>
+                            <p class="text-sm text-ink/90 leading-relaxed">
+                                財務會計、組織管理、總體經濟學、統計學、數位行銷、程式設計（C 語言）與網頁開發基礎。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 軟體與技術工具 + 已取得專業證照 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- 技術工具 -->
+                        <div class="bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm print-break-inside-avoid">
+                            <h3 class="text-base font-bold text-ink mb-4 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-accent"></span>
+                                軟體與技術工具
+                            </h3>
+                            <ul class="space-y-2.5 text-sm text-ink/90">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-accent mt-1">•</span>
+                                    <span>HTML / CSS / JavaScript</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-accent mt-1">•</span>
+                                    <span>XAMPP 本地端資料庫建置</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-accent mt-1">•</span>
+                                    <span>Dev-C++</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-accent mt-1">•</span>
+                                    <span>Canva 簡報與海報視覺設計</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-accent mt-1">•</span>
+                                    <span>Google Ads 多媒體廣告實務</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 專業證照 (已取得) -->
+                        <div class="bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm flex flex-col justify-between print-break-inside-avoid">
+                            <div>
+                                <h3 class="text-base font-bold text-ink mb-4 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-accent"></span>
+                                    專業證照
+                                    <span class="ml-auto text-[11px] font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent">已取得 3 張</span>
+                                </h3>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start gap-3 p-2.5 rounded-xl bg-oat-light/50 border border-oat/40">
+                                        <span class="w-6 h-6 rounded-lg bg-accent/15 text-accent flex items-center justify-center shrink-0 mt-0.5">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                        </span>
+                                        <div>
+                                            <p class="text-sm font-medium text-ink">永續發展基礎能力測驗</p>
+                                            <p class="text-[11px] text-muted mt-0.5">ESG 與企業永續經營</p>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-3 p-2.5 rounded-xl bg-oat-light/50 border border-oat/40">
+                                        <span class="w-6 h-6 rounded-lg bg-accent/15 text-accent flex items-center justify-center shrink-0 mt-0.5">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                        </span>
+                                        <div>
+                                            <p class="text-sm font-medium text-ink">iPAS AI 應用規劃師</p>
+                                            <p class="text-[11px] text-muted mt-0.5">人工智慧應用與規劃</p>
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-3 p-2.5 rounded-xl bg-oat-light/50 border border-oat/40">
+                                        <span class="w-6 h-6 rounded-lg bg-accent/15 text-accent flex items-center justify-center shrink-0 mt-0.5">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                        </span>
+                                        <div>
+                                            <p class="text-sm font-medium text-ink">Google Ads 多媒體廣告認證</p>
+                                            <p class="text-[11px] text-muted mt-0.5">數位行銷與廣告投放</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分隔線 -->
+        <div class="max-w-5xl mx-auto px-5 sm:px-8"><hr class="border-oat/60"></div>
+
+        <!-- 4. 精選專案與學習歷程 (Projects) - 卡片式時間軸 -->
+        <section id="projects" class="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-20 fade-in-section">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                <div class="md:col-span-4">
+                    <h2 class="text-2xl font-bold text-ink tracking-wide mb-2">精選專案與歷程</h2>
+                    <p class="text-xs uppercase tracking-widest text-muted font-medium">Projects & Experience</p>
+                    <div class="w-10 h-1 bg-accent rounded-full mt-4"></div>
+                    <p class="text-sm text-muted mt-5 leading-relaxed">
+                        記錄大學期間在數據分析、網頁開發、商業研究與永續企劃等方面的實作成果。
+                    </p>
+                </div>
+
+                <div class="md:col-span-8">
+                    <!-- 時間軸容器 -->
+                    <div class="relative border-l-2 border-oat pl-6 sm:pl-8 space-y-6">
+
+                        <!-- 專案 1 -->
+                        <article class="relative bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-accent border-4 border-canvas"></span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold tracking-wider text-accent bg-oat-light px-2.5 py-1 rounded-md">2026.11</span>
+                                <span class="text-xs text-muted">資料分析・協作</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-bold text-ink mb-2">數據分析研究小組專題</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                運用 Gemini Notebook 協助問題定義、文獻回顧比較表整理、資料清理紀錄與關鍵分析發現彙整，提升團隊研究效率與邏輯結構。
+                            </p>
+                        </article>
+
+                        <!-- 專案 2 -->
+                        <article class="relative bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-accent border-4 border-canvas"></span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold tracking-wider text-accent bg-oat-light px-2.5 py-1 rounded-md">2026.06</span>
+                                <span class="text-xs text-muted">資料庫・網頁實作</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-bold text-ink mb-2">XAMPP 本地端網頁資料庫專案</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                獨立完成本地端網頁與資料庫整合建置，並撰寫包含 Vibe Coding 開發日誌的完整整合報告，記錄實作過程與問題排解。
+                            </p>
+                        </article>
+
+                        <!-- 專案 3 -->
+                        <article class="relative bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-oat border-4 border-canvas"></span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold tracking-wider text-accent bg-oat-light px-2.5 py-1 rounded-md">2026.06</span>
+                                <span class="text-xs text-muted">商業分析・簡報發表</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-bold text-ink mb-2">Temu 與 Shopee 電商平台商業分析</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                深入剖析兩大跨境電商平台之全球市場佈局與商業模式，並設計具視覺層次的比較簡報進行口頭發表。
+                            </p>
+                        </article>
+
+                        <!-- 專案 4 -->
+                        <article class="relative bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-oat border-4 border-canvas"></span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold tracking-wider text-accent bg-oat-light px-2.5 py-1 rounded-md">2026.04</span>
+                                <span class="text-xs text-muted">前端開發・部署</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-bold text-ink mb-2">個人自我介紹網站建置</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                從零完成 <code class="text-xs bg-oat-light px-1.5 py-0.5 rounded text-ink">index.html</code>、<code class="text-xs bg-oat-light px-1.5 py-0.5 rounded text-ink">style.css</code> 與 <code class="text-xs bg-oat-light px-1.5 py-0.5 rounded text-ink">script.js</code> 開發，並成功部署至免費網頁空間對外展示。
+                            </p>
+                        </article>
+
+                        <!-- 專案 5 -->
+                        <article class="relative bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-oat border-4 border-canvas"></span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold tracking-wider text-accent bg-oat-light px-2.5 py-1 rounded-md">2026.01</span>
+                                <span class="text-xs text-muted">影音剪輯・敘事</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-bold text-ink mb-2">服務學習反思紀實影片</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                結合縮時攝影與結構化敘事（準備、服務、反思），獨立企劃與剪輯製作約 5 分鐘的紀實影片。
+                            </p>
+                        </article>
+
+                        <!-- 專案 6 -->
+                        <article class="relative bg-surface rounded-2xl p-6 border border-oat/70 shadow-sm hover:shadow-md transition-shadow print-break-inside-avoid">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-4 h-4 rounded-full bg-oat border-4 border-canvas"></span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold tracking-wider text-accent bg-oat-light px-2.5 py-1 rounded-md">2025.12</span>
+                                <span class="text-xs text-muted">創業企劃・永續視覺</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-bold text-ink mb-2">創意咖啡館創業企劃與永續減塑海報</h3>
+                            <p class="text-sm text-muted leading-relaxed">
+                                規劃結合創意表達的包容性空間創業企劃，並設計呼應聯合國永續發展目標 SDGs 12、13、14 的減塑永續主題海報。
+                            </p>
+                        </article>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分隔線 -->
+        <div class="max-w-5xl mx-auto px-5 sm:px-8"><hr class="border-oat/60"></div>
+
+        <!-- 5. 聯絡方式 (Contact) -->
+        <section id="contact" class="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-20 fade-in-section">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+                <div class="md:col-span-4">
+                    <h2 class="text-2xl font-bold text-ink tracking-wide mb-2">聯絡方式</h2>
+                    <p class="text-xs uppercase tracking-widest text-muted font-medium">Contact</p>
+                    <div class="w-10 h-1 bg-accent rounded-full mt-4"></div>
+                </div>
+                <div class="md:col-span-8">
+                    <p class="text-base text-muted mb-6 leading-relaxed">
+                        歡迎透過以下方式與我聯繫，討論專案合作、學習交流或相關機會。
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Email 卡片 (可點擊複製) -->
+                        <div class="bg-surface rounded-2xl p-5 border border-oat/70 shadow-sm hover:border-accent transition-colors cursor-pointer group" onclick="copyEmail('your.email@example.com')">
+                            <div class="w-9 h-9 rounded-xl bg-oat-light text-accent flex items-center justify-center mb-3 group-hover:bg-accent group-hover:text-white transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Email</h3>
+                            <p class="text-sm font-medium text-ink break-all">your.email@example.com</p>
+                            <span class="text-[11px] text-accent mt-1 inline-block no-print">點擊複製信箱</span>
+                        </div>
+
+                        <!-- GitHub 卡片 -->
+                        <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" class="bg-surface rounded-2xl p-5 border border-oat/70 shadow-sm hover:border-accent transition-colors group block">
+                            <div class="w-9 h-9 rounded-xl bg-oat-light text-accent flex items-center justify-center mb-3 group-hover:bg-accent group-hover:text-white transition-colors">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">GitHub</h3>
+                            <p class="text-sm font-medium text-ink break-all">github.com/your-username</p>
+                        </a>
+
+                        <!-- 所在地區卡片 -->
+                        <div class="bg-surface rounded-2xl p-5 border border-oat/70 shadow-sm">
+                            <div class="w-9 h-9 rounded-xl bg-oat-light text-accent flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">所在地區</h3>
+                            <p class="text-sm font-medium text-ink">台灣彰化 / 台中霧峰</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾版權聲明 -->
+    <footer class="border-t border-oat/60 bg-canvas py-8 mt-6">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+            <p>© 2026 尤苙涵. All rights reserved.</p>
+            <p class="no-print">Designed for GitHub Pages</p>
+        </div>
+    </footer>
+
+    <!-- 提示訊息 Toast (用於複製 Email 回饋，不使用 alert) -->
+    <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        已複製 Email 到剪貼簿
+    </div>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // 手機版選單展開/收合
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 點擊手機版連結後自動收合選單
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // 捲動淡入動畫 (Intersection Observer)
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const fadeObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-section').forEach(section => {
+            fadeObserver.observe(section);
+        });
+
+        // 複製 Email 功能 (相容 iFrame 環境使用 execCommand)
+        function copyEmail(emailText) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = emailText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製 Email：' + emailText);
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 顯示 Toast 提示訊息
+        function showToast(message) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
